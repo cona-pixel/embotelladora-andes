@@ -71,7 +71,11 @@ public class ProductoJdbcDAO implements  ProductoDAO{
         String sqlBase = "INSERT INTO producto (codigo, id_tipo, nombre, precio_unitario, stock, volumen_ml) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (Connection conexion = ConexionBD.getConnection()) {
+        Connection conexion = null;
+        try {
+            conexion = ConexionBD.getConnection();
+            conexion.setAutoCommit(false);
+
             try (PreparedStatement ps = conexion.prepareStatement(sqlBase)) {
                 ps.setString(1, producto.getCodigo());
                 ps.setInt(2, obtenerIdTipo(producto));
@@ -81,39 +85,60 @@ public class ProductoJdbcDAO implements  ProductoDAO{
                 ps.setInt(6, producto.getVolumenMl());
 
                 int filas = ps.executeUpdate();
-
                 if (filas == 0) {
-                    throw new PersistenciaException("No se pudo registrar el producto en MySQL: ");
+                    throw new PersistenciaException("No se pudo registrar el producto en MySQL.");
                 }
             }
             insertarSubtabla(conexion, producto);
+            conexion.commit();
 
-        }catch (SQLException e) {
-            throw new PersistenciaException("No se pudo registrar el producto en MySQL: " + e.getMessage());
+        } catch (SQLException e) {
+            revertir(conexion);
+            throw new PersistenciaException(
+                    "No se pudo registrar el producto en MySQL. Verifica que los textos y numeros no excedan el limite permitido.", e);
+        } catch (PersistenciaException e) {
+            revertir(conexion);
+            throw e;
+        } finally {
+            restaurarAutoCommit(conexion);
+            ConexionBD.cerrarConexion(conexion);
         }
     }
 
     @Override
     public void actualizar(Producto producto) throws PersistenciaException {
-        String sqlBase = "UPDATE producto SET nombre = ?, precio_unitario =?, stock =?, volumen_ml=? " + "WHERE codigo =?" ;
+        String sqlBase = "UPDATE producto SET nombre = ?, precio_unitario = ?, stock = ?, volumen_ml = ? WHERE codigo = ?";
 
-        try(Connection conexion = ConexionBD.getConnection()){
-            try (PreparedStatement ps = conexion.prepareStatement(sqlBase)){
-                ps.setString(1,producto.getNombre());
-                ps.setDouble(2,producto.getPrecioUnitario());
+        Connection conexion = null;
+        try {
+            conexion = ConexionBD.getConnection();
+            conexion.setAutoCommit(false);
+
+            try (PreparedStatement ps = conexion.prepareStatement(sqlBase)) {
+                ps.setString(1, producto.getNombre());
+                ps.setDouble(2, producto.getPrecioUnitario());
                 ps.setInt(3, producto.getStock());
                 ps.setInt(4, producto.getVolumenMl());
                 ps.setString(5, producto.getCodigo());
 
                 int filas = ps.executeUpdate();
-                if (filas == 0){
+                if (filas == 0) {
                     throw new PersistenciaException("No se pudo actualizar: el producto no existe.");
                 }
             }
-            actualizarSubtabla(conexion,producto);
+            actualizarSubtabla(conexion, producto);
+            conexion.commit();
 
-        }catch (SQLException e){
-            throw new PersistenciaException("No se pudo actualizar el producto en MySQL.", e);
+        } catch (SQLException e) {
+            revertir(conexion);
+            throw new PersistenciaException(
+                    "No se pudo actualizar el producto en MySQL. Verifica que los textos y numeros no excedan el limite permitido.", e);
+        } catch (PersistenciaException e) {
+            revertir(conexion);
+            throw e;
+        } finally {
+            restaurarAutoCommit(conexion);
+            ConexionBD.cerrarConexion(conexion);
         }
     }
 
@@ -177,7 +202,7 @@ public class ProductoJdbcDAO implements  ProductoDAO{
                 ps.setDouble(2,bn.getPorcentajeFruta());
                 ps.setBoolean(3,bn.isContieneConservantes());
                 if (ps.executeUpdate() == 0){
-                    throw new PersistenciaException("No se guardo el agua embotellada.");
+                    throw new PersistenciaException("No se guardo la bebida natural.");
 
                 }
             }
@@ -264,6 +289,24 @@ public class ProductoJdbcDAO implements  ProductoDAO{
                     rs.getString("tipo_agua"), rs.getString("origen"));
         }else{
             throw new SQLException("Tipo de producto desconocido en BD: " + idTipo);
+        }
+    }
+
+    private void revertir(Connection conexion) {
+        if (conexion != null) {
+            try {
+                conexion.rollback();
+            } catch (SQLException ignored) {
+            }
+        }
+    }
+
+    private void restaurarAutoCommit(Connection conexion) {
+        if (conexion != null) {
+            try {
+                conexion.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 }

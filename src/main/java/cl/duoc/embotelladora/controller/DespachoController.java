@@ -144,19 +144,28 @@ public class DespachoController {
             return;
         }
 
-        for (DetalleDespacho existente : borrador) {
-            if (existente.getProducto().getCodigo().equalsIgnoreCase(producto.getCodigo())) {
-                existente.setCantidad(existente.getCantidad() + cantidad);
-                tablaBorrador.refresh();
-                txtCantidad.clear();
-                mostrarInfo("Cantidad actualizada para " + producto.getCodigo() + " en el borrador.");
-                return;
+        try {
+            for (DetalleDespacho existente : borrador) {
+                if (existente.getProducto().getCodigo().equalsIgnoreCase(producto.getCodigo())) {
+                    long nuevaCantidad = (long) existente.getCantidad() + cantidad;
+                    if (nuevaCantidad > Integer.MAX_VALUE) {
+                        mostrarError("La cantidad acumulada excede el limite maximo permitido.");
+                        return;
+                    }
+                    existente.setCantidad((int) nuevaCantidad);
+                    tablaBorrador.refresh();
+                    txtCantidad.clear();
+                    mostrarInfo("Cantidad actualizada para " + producto.getCodigo() + " en el borrador.");
+                    return;
+                }
             }
-        }
 
-        borrador.add(new DetalleDespacho(producto, cantidad));
-        txtCantidad.clear();
-        mostrarInfo("Producto " + producto.getCodigo() + " agregado al borrador.");
+            borrador.add(new DetalleDespacho(producto, cantidad));
+            txtCantidad.clear();
+            mostrarInfo("Producto " + producto.getCodigo() + " agregado al borrador.");
+        } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+        }
     }
 
     @FXML
@@ -259,7 +268,19 @@ public class DespachoController {
 
     private void sugerirNumeroDespacho() {
         int siguiente = listaDespachos.size() + 1;
+        while (existeNumeroEnHistorial(String.format("DES-%03d", siguiente))) {
+            siguiente++;
+        }
         txtNumeroDespacho.setText(String.format("DES-%03d", siguiente));
+    }
+
+    private boolean existeNumeroEnHistorial(String numero) {
+        for (Despacho d : listaDespachos) {
+            if (d.getNumeroDespacho().equalsIgnoreCase(numero)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void mostrarExito(String mensaje) {

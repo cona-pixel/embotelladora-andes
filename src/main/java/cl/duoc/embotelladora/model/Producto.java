@@ -77,6 +77,9 @@ public abstract class Producto  implements GestionInventario{
         if(cantidad <= 0){
             throw new IllegalArgumentException("La cantidad a agregar debe ser mayor que cero.");
         }
+        if (cantidad > Integer.MAX_VALUE - this.stock) {
+            throw new IllegalArgumentException("La cantidad excede el limite maximo permitido para el stock.");
+        }
         this.stock += cantidad;
     }
 
@@ -84,7 +87,11 @@ public abstract class Producto  implements GestionInventario{
         if (cajas <= 0 || unidadesPorCaja <= 0){
             throw new IllegalArgumentException("Las cajas y unidades por caja deben ser mayores que cero.");
         }
-        agregarStock(cajas * unidadesPorCaja);
+        long total = (long) cajas * (long) unidadesPorCaja;
+        if (total > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("La cantidad total por cajas excede el limite maximo permitido.");
+        }
+        agregarStock((int) total);
     }
 
     @Override

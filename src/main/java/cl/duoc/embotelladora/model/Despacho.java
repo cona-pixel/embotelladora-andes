@@ -86,7 +86,11 @@ public class Despacho {
         }
         for (DetalleDespacho existente : detalles) {
             if (existente.getProducto().getCodigo().equalsIgnoreCase(producto.getCodigo())) {
-                existente.setCantidad(existente.getCantidad() + cantidad);
+                long nuevaCantidad = (long) existente.getCantidad() + cantidad;
+                if (nuevaCantidad > Integer.MAX_VALUE) {
+                    throw new IllegalArgumentException("La cantidad acumulada excede el limite maximo permitido.");
+                }
+                existente.setCantidad((int) nuevaCantidad);
                 return;
             }
         }

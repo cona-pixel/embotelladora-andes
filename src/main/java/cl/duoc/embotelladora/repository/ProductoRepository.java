@@ -33,7 +33,7 @@ public class ProductoRepository {
         }
         Producto encontrado = productoDAO.buscarPorCodigo(codigo);
         if (encontrado == null) {
-            throw new IllegalArgumentException("No existe un producto con el código" + codigo.trim().toUpperCase() + ".");
+            throw new IllegalArgumentException("No existe un producto con el código " + codigo.trim().toUpperCase() + ".");
         }
         return encontrado;
     }
@@ -43,7 +43,7 @@ public class ProductoRepository {
             throw new IllegalArgumentException("El producto no puede ser nulo.");
         }
         if (productoDAO.buscarPorCodigo(producto.getCodigo()) != null) {
-            throw new IllegalArgumentException("Ya existe un producto registrado con el codigo" + producto.getCodigo() + ".");
+            throw new IllegalArgumentException("Ya existe un producto registrado con el codigo " + producto.getCodigo() + ".");
         }
         productoDAO.insertar(producto);
         productos.add(producto);

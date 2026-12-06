@@ -21,6 +21,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -233,6 +234,9 @@ public class MainController {
     @FXML
     private void onAbrirDespachos() {
         try {
+            if (enEdicion != null) {
+                limpiarFormulario();
+            }
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/despacho-view.fxml"));
             Scene scene = new Scene(loader.load());
 
@@ -241,6 +245,8 @@ public class MainController {
 
             Stage ventanaDespachos = new Stage();
             ventanaDespachos.setTitle("Embotelladora Los Andes — Despachos y Clientes");
+            ventanaDespachos.initOwner(tablaProductos.getScene().getWindow());
+            ventanaDespachos.initModality(Modality.APPLICATION_MODAL);
             ventanaDespachos.setScene(scene);
             ventanaDespachos.showAndWait();
 
@@ -355,7 +361,11 @@ public class MainController {
 
     private double leerDecimal(String texto, String mensajeError) {
         try {
-            return Double.parseDouble(texto.trim().replace(',', '.'));
+            double valor = Double.parseDouble(texto.trim().replace(',', '.'));
+            if (!Double.isFinite(valor)) {
+                throw new IllegalArgumentException(mensajeError);
+            }
+            return valor;
         } catch (Exception e) {
             throw new IllegalArgumentException(mensajeError);
         }
