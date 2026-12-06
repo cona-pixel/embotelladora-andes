@@ -1,0 +1,61 @@
+=========================================================================
+EMBOTELLADORA LOS ANDES — GESTIÓN DE PRODUCCIÓN, INVENTARIO Y DESPACHOS
+DSY1102 · Programación Orientada a Objetos (Evaluación Final Transversal)
+=========================================================================
+
+REQUISITOS
+----------
+- Java JDK 21 (JavaFX 21.0.5 gestionado vía Maven)
+- Apache Maven
+- MySQL 8.x (puerto por defecto: 3306)
+
+PASOS PARA EJECUTAR
+-------------------
+1. Iniciar el servidor MySQL 8 (Laragon, XAMPP o servicio local).
+2. Ejecutar completo el script SQL:
+      scripts/embotelladora_mysql.sql
+   Esto crea la base de datos `embotelladora`, sus 8 tablas normalizadas
+   (3FN) y los datos iniciales (productos B001 a B004 y 2 clientes).
+3. Verificar las credenciales de conexión en:
+      src/main/java/cl/duoc/embotelladora/conexion/ConexionBD.java
+   Configuración por defecto:
+      URL     = jdbc:mysql://localhost:3306/embotelladora
+      USUARIO = root
+      CLAVE   = ""   (ajustar si el servidor MySQL local requiere clave)
+4. Recargar dependencias Maven (`pom.xml` incluye JavaFX 21.0.5 y
+   `com.mysql:mysql-connector-j:8.4.0`).
+5. Ejecutar la clase principal desde IntelliJ IDEA:
+      cl.duoc.embotelladora.Launcher
+   (o desde terminal con: mvn javafx:run)
+
+ESTRUCTURA DEL PROYECTO
+-----------------------
+- src/main/java/cl/duoc/embotelladora/
+    Launcher.java / App.java     Inicio de la aplicación e inyección DAO/Repository
+    model/                       Producto (abstracta), BebidaCarbonatada,
+                                 BebidaNatural, AguaEmbotellada, GestionInventario,
+                                 Cliente, Despacho, DetalleDespacho
+    conexion/                    ConexionBD (parámetros centralizados y cierre)
+    dao/                         ProductoDAO, DespachoDAO, ProductoJdbcDAO,
+                                 DespachoJdbcDAO, PersistenciaException
+    repository/                  ProductoRepository, DespachoRepository
+    controller/                  MainController, DespachoController
+- src/main/resources/cl/duoc/embotelladora/view/
+    main-view.fxml               Vista principal (inventario, filtro y producción)
+    despacho-view.fxml           Vista secundaria modal (clientes y despachos)
+- scripts/
+    embotelladora_mysql.sql      Script de creación e inserción de datos iniciales
+    MER_Embotelladora.md         Modelo Entidad-Relación (Mermaid) y justificación 3FN
+
+FUNCIONALIDADES PRINCIPALES
+---------------------------
+- CRUD completo de productos con herencia, interfaz y cálculo polimórfico de precio.
+- Búsqueda y filtrado dinámico en tiempo real por código, nombre o tipo.
+- Registro de ingreso de producción por unidades y por cajas (sobrecarga de métodos).
+- Registro de clientes y gestión de despachos en vista secundaria modal.
+- Validación atómica de stock al confirmar despachos (no descuenta ningún producto
+  si alguno no cumple stock) y conservación del precio histórico unitario aplicado.
+- Transacciones SQL (commit/rollback) y sentencias parametrizadas (PreparedStatement)
+  en toda la capa DAO.
+- Integridad referencial en MySQL (ON DELETE RESTRICT en productos y clientes con
+  despachos asociados; ON DELETE CASCADE en especializaciones 1:1 y detalles).
