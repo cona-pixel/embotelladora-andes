@@ -5,7 +5,7 @@ import java.sql.SQLException;
 public class ConexionBD {
     private static final String URL = "jdbc:mysql://localhost:3306/embotelladora";
     private static final String USUARIO = "root";
-    private static final String CLAVE = "";
+    private static final String CLAVE = "root";
     private ConexionBD() {
     }
     public static Connection getConnection() throws SQLException {
