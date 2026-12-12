@@ -36,7 +36,7 @@ public class DespachoRepository {
             throw new IllegalArgumentException("El cliente no puede estar nulo.");
         }
         if (!esRutValido(cliente.getRut())) {
-            throw new IllegalArgumentException("El RUT ingresado no es válido (ej: 12.345.678-9).");
+            throw new IllegalArgumentException("El RUT ingresado no es válido, ingrese el rut sin puntos ni guión.");
         }
         if (cliente.getNombre() == null || cliente.getNombre().trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre del cliente es obligatorio.");
@@ -104,22 +104,6 @@ public class DespachoRepository {
 
 
     private boolean esRutValido(String rut) {
-        if (rut == null) return false;
-        String limpio = rut.replace(".", "").replace("-", "").trim().toUpperCase();
-        if (!limpio.matches("^[0-9]{7,8}[0-9K]$")) return false;
-
-        String cuerpo = limpio.substring(0, limpio.length() - 1);
-        char dvIngresado = limpio.charAt(limpio.length() - 1);
-
-        int suma = 0;
-        int multiplicador = 2;
-        for (int i = cuerpo.length() - 1; i >= 0; i--) {
-            suma += Character.getNumericValue(cuerpo.charAt(i)) * multiplicador;
-            multiplicador = (multiplicador == 7) ? 2 : multiplicador + 1;
-        }
-        int resto = 11 - (suma % 11);
-        char dvEsperado = (resto == 11) ? '0' : (resto == 10) ? 'K' : Character.forDigit(resto, 10);
-
-        return dvIngresado == dvEsperado;
+        return rut != null && rut.trim().matches("^[0-9]{7,8}[0-9Kk]$");
     }
 }
