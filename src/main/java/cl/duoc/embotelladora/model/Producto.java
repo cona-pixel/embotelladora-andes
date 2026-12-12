@@ -54,8 +54,8 @@ public abstract class Producto  implements GestionInventario{
     }
 
     public void setStock(int stock) {
-        if(stock < 0){
-            throw new IllegalArgumentException("El stock inicial no puede ser negativo.");
+        if(stock <= 0){
+            throw new IllegalArgumentException("El stock inicial no puede ser negativo ni menor a 0.");
         }
         this.stock = stock;
     }
