@@ -142,7 +142,8 @@ public class MainController {
         txtCodigo.setText(seleccionado.getCodigo());
         txtCodigo.setDisable(true);
         txtNombre.setText(seleccionado.getNombre());
-        txtPrecioBase.setText(String.valueOf(seleccionado.getPrecioUnitario()));
+        double precio = seleccionado.getPrecioUnitario();
+        txtPrecioBase.setText(precio == Math.floor(precio) ? String.valueOf((long) precio) : String.valueOf(precio));
         txtStock.setText(String.valueOf(seleccionado.getStock()));
         txtVolumenMl.setText(String.valueOf(seleccionado.getVolumenMl()));
 
